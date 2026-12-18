@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Between Us App</title>
+<meta name="claude:search" content="A phone-style card game app with eleven conversation decks for couples, friends, family, exes and strangers, plus an 18+ deck of flirty dares for adult couples. Players pick a deck, tap the card to flip it, swipe to deal the next one, and save favourite cards. It looks like a felt card table with patterned card backs, like a party question game or couples card game.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7a1f2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Between Us">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --table:light-dark(#d9e2d6,#12241a);--table2:light-dark(#c9d6c5,#0b1911);--ink:light-dark(#1f2a22,#e8efe6);--muted:light-dark(#56655a,#9db1a2);
+  --bar:light-dark(#f4f6f1,#0f2016);--chip:light-dark(#eef3ec,#1b3325);--tile:light-dark(#e8eee5,#173022);--line:light-dark(#c3cfbf,#24402f);
+  --face:#fffaf1;--face-ink:#2a1d1a;--face-muted:#8a7a70;--gold:#c99a45;--rose:#c44656;
+  --display:"Young Serif",Georgia,serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table2);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+button:focus-visible,.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+/* app shell: phone-width column, top bar, scrolling screen, bottom tabs */
+.app{max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 15%,var(--table),var(--table2));position:relative;
+  padding-top:env(safe-area-inset-top,0px);box-shadow:0 0 60px rgba(0,0,0,.25)}
+.top{display:flex;align-items:center;gap:10px;padding:12px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));min-height:56px}
+.top h1{margin:0;font:400 24px/1.1 var(--display);flex:1}
+.top small{display:block;font:italic 400 13px var(--display);color:var(--gold)}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:0;background:var(--chip);display:grid;place-items:center;cursor:pointer;flex:none}
+.iconbtn svg{width:22px;height:22px}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{border:0;background:none;padding:8px 4px 10px;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;min-height:56px}
+.tabs button svg{width:24px;height:24px}
+.tabs button[aria-current=page]{color:var(--ink)}
+.tabs button[aria-current=page] svg{color:var(--rose)}
+</style>
+
+<div class="app">
+  <div class="top">
+    <button class="iconbtn" id="back" aria-label="All decks" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1 id="title">Between Us<small>by Añuri Reigneth</small></h1>
+  </div>
+
+<style>
+/* deck shelf */
+.intro{margin:0 0 14px;color:var(--muted);font-size:15px}
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{border:0;background:var(--tile);border-radius:16px;padding:10px;cursor:pointer;display:grid;gap:8px;text-align:left;transition:transform .15s}
+.tile:active{transform:scale(.97)}
+.mini{aspect-ratio:5/6;border-radius:10px;position:relative;display:grid;place-items:center;background:var(--b);
+  background-image:repeating-linear-gradient(45deg,transparent 0 7px,rgba(255,255,255,.09) 7px 8px),repeating-linear-gradient(-45deg,transparent 0 7px,rgba(255,255,255,.09) 7px 8px)}
+.mini::before{content:"";position:absolute;inset:7px;border:1.5px solid var(--r);border-radius:7px;opacity:.75}
+.mini span{width:46px;height:46px;border-radius:50%;background:var(--b2);border:1.5px solid var(--r);display:grid;place-items:center;color:var(--r);font:400 22px var(--display)}
+.mini em{position:absolute;top:10px;right:10px;font:700 11px var(--body);font-style:normal;background:var(--r);color:var(--b);border-radius:999px;padding:2px 7px}
+.tile b{font:400 17px/1.2 var(--display);display:block}
+.tile small{color:var(--muted);font-size:13px;line-height:1.3;display:block;margin-top:2px}
+</style>
+  <main class="screen" id="screen">
+    <section id="decks">
+      <p class="intro">Pick a deck. Flip a card, answer honestly, then pass the phone.</p>
+      <div class="shelf" id="shelf"></div>
+    </section>
+
+<style>
+/* play screen */
+.stages{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.stages::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;border-radius:999px;padding:9px 14px;background:var(--chip);font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:40px}
+.chip i{width:9px;height:9px;border-radius:50%}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--table)}
+.stagebox{perspective:1400px;width:min(330px,100%);margin:4px auto 0;touch-action:pan-y}
+.card{position:relative;width:100%;aspect-ratio:5/7;cursor:pointer;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.7,.2,1);border-radius:18px}
+.card.flipped{transform:rotateY(180deg)}
+.card.deal{animation:deal .4s cubic-bezier(.2,.7,.2,1)}
+.card.dealb{animation:dealb .4s cubic-bezier(.2,.7,.2,1)}
+@keyframes deal{from{transform:translateX(70px) rotate(6deg);opacity:0}}
+@keyframes dealb{from{transform:translateX(-70px) rotate(-6deg);opacity:0}}
+.side{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 18px 40px -14px rgba(0,0,0,.45);overflow:hidden}
+.back{background:var(--b);display:grid;place-items:center;
+  background-image:repeating-linear-gradient(45deg,transparent 0 10px,rgba(255,255,255,.08) 10px 11px),repeating-linear-gradient(-45deg,transparent 0 10px,rgba(255,255,255,.08) 10px 11px)}
+.back::before{content:"";position:absolute;inset:12px;border:1.5px solid var(--r);border-radius:12px;opacity:.75}
+.seal{width:92px;height:92px;border-radius:50%;background:var(--b2);border:1.5px solid var(--r);display:grid;place-items:center;color:var(--r);font:400 34px var(--display)}
+.back p{position:absolute;bottom:24px;left:0;right:0;margin:0;text-align:center;color:var(--r);font-size:12px;font-weight:700;letter-spacing:.08em}
+.front{background:var(--face);color:var(--face-ink);transform:rotateY(180deg);display:flex;flex-direction:column;padding:22px}
+.corner{display:flex;justify-content:space-between;font-size:12px;font-weight:700;border-bottom:1px solid #e8dccb;padding-bottom:10px}
+.corner b{color:var(--c)} .corner span{color:var(--face-muted);font-variant-numeric:tabular-nums}
+.q{flex:1;display:flex;align-items:center;font:400 clamp(21px,6vw,26px)/1.3 var(--display);margin:0;text-wrap:balance}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--face-muted);gap:8px}
+.fav{border:0;background:none;width:44px;height:44px;margin:-10px;display:grid;place-items:center;cursor:pointer;color:var(--face-muted)}
+.fav svg{width:24px;height:24px}
+.fav[aria-pressed=true]{color:#c44656}
+.fav[aria-pressed=true] path{fill:currentColor}
+.controls{display:grid;grid-template-columns:auto 1fr auto;gap:10px;margin-top:18px}
+.btn{border:1.5px solid var(--ink);background:transparent;border-radius:14px;min-height:48px;padding:0 16px;font-weight:700;font-size:15px;cursor:pointer}
+.btn.main{background:var(--ink);color:var(--table)}
+.btn:disabled{opacity:.35;cursor:default}
+.meta{text-align:center;color:var(--muted);font-size:13px;margin:10px 0 0;font-variant-numeric:tabular-nums}
+.safe{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--chip);font-size:13px;color:var(--muted);text-align:center}
+</style>
+    <section id="play" hidden>
+      <div class="stages" id="stages" role="group" aria-label="Stages"></div>
+      <div class="stagebox" id="box">
+        <div class="card" id="card" role="button" tabindex="0" aria-label="Card face down. Tap to flip.">
+          <div class="side back" aria-hidden="true"><div class="seal" id="seal">&amp;</div><p>Tap to flip · swipe for next</p></div>
+          <div class="side front" id="front">
+            <div class="corner"><b id="lvl"></b><span id="num"></span></div>
+            <p class="q" id="q"></p>
+            <div class="foot"><span id="who"></span>
+              <button class="fav" id="fav" aria-pressed="false" aria-label="Save to favourites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5c-2.2 4.6-9.2 9-9.2 9z"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="prev" aria-label="Previous card">Back</button>
+        <button class="btn main" id="next">Next card</button>
+        <button class="btn" id="shuffle">Shuffle</button>
+      </div>
+      <p class="meta" id="meta"></p>
+      <p class="safe" id="safe" hidden>Consent first: either of you can skip any card, and stop means stop.</p>
+    </section>
+
+<style>
+/* favourites + how to play */
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.list li{background:var(--face);color:var(--face-ink);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:start}
+.list li p{margin:0;font:400 18px/1.3 var(--display)}
+.list li small{grid-column:1;color:var(--face-muted);font-size:13px}
+.list li button{grid-row:1/3;grid-column:2;border:0;background:#f1e6d6;border-radius:10px;min-height:40px;padding:0 12px;font-size:13px;font-weight:700;cursor:pointer;color:var(--face-ink)}
+.empty{background:var(--tile);border-radius:16px;padding:22px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font:400 20px var(--display);margin-bottom:4px}
+.how h2{font:400 22px var(--display);margin:6px 0 10px}
+.steps{margin:0 0 18px;padding-left:22px;display:grid;gap:8px}
+.tip{background:var(--tile);border-radius:14px;padding:14px 16px;margin-bottom:10px;font-size:15px}
+.tip b{display:block}
+</style>
+    <section id="favs" hidden>
+      <ul class="list" id="favlist"></ul>
+    </section>
+
+    <section id="how" class="how" hidden>
+      <h2>How to play</h2>
+      <ol class="steps">
+        <li>Pick a deck that fits who you're with.</li>
+        <li>Tap the card to flip it, and read it out loud.</li>
+        <li>Answer honestly, then the other person answers.</li>
+        <li>Swipe left or tap Next for a new card. Swipe right to go back.</li>
+        <li>Tap the stage chips to play only the stages you want.</li>
+      </ol>
+      <div class="tip"><b>Save your favourites</b>Tap the heart on any card to keep it in Favourites on this phone.</div>
+      <div class="tip"><b>Put it on your home screen</b>In your phone's browser menu, choose “Add to Home Screen” to open Between Us like an app.</div>
+      <div class="tip"><b>After Dark is for adults only</b>It's for consenting couples aged 18+. Either person can skip any card, any time.</div>
+      <div class="tip"><b>Watch the videos</b>Between Us episodes are on YouTube: Añuri Reigneth.</div>
+    </section>
+  </main>
+
+<style>
+/* 18+ gate */
+.gate{position:absolute;inset:0;background:rgba(10,8,12,.72);display:grid;place-items:center;padding:24px;z-index:5}
+.gate div{background:var(--face);color:var(--face-ink);border-radius:20px;padding:24px;max-width:340px;display:grid;gap:12px;text-align:center}
+.gate h2{margin:0;font:400 26px var(--display)}
+.gate p{margin:0;color:#6d5d55;font-size:15px}
+.gate .btn{border-color:var(--face-ink);color:var(--face-ink)}
+.gate .btn.main{background:#561330;border-color:#561330;color:#fff}
+</style>
+  <div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateh">
+    <div>
+      <h2 id="gateh">After Dark is 18+</h2>
+      <p>Flirty, intimate dares for consenting adult couples. Either of you can skip any card, and stop means stop.</p>
+      <button class="btn main" id="gateyes">We're both 18+, let's play</button>
+      <button class="btn" id="gateno">Take me back</button>
+    </div>
+  </div>
+
+  <nav class="tabs" aria-label="Main">
+    <button id="t-decks" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="12" height="16" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v13"/></svg>Decks</button>
+    <button id="t-favs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5c-2.2 4.6-9.2 9-9.2 9z"/></svg>Favourites</button>
+    <button id="t-how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>How to play</button>
+  </nav>
+</div>
+
+<script>
+{
+const DECKS = [
+{slug:"couples",name:"Couples",tag:"For partners at any stage",seal:"&",who:["Player 1","Player 2"],back:"#7a1f2b",back2:"#96343e",ring:"#d9b36b",stages:[
+ {name:"Spark",color:"#d67838",qs:["What was your very first impression of me?","What's a small thing I do that always makes you smile?","Which song reminds you of us, and why?","If we took a trip tomorrow with no budget, where would we go?","When did you first think, “I really like this person”?"]},
+ {name:"Heart",color:"#c44656",qs:["What's something I've done that meant more to you than I realised?","What do you admire about me that you rarely say?","What's one way I could support you better right now?","When do you feel safest with me?","What promise would you like to make to me today?"]},
+ {name:"Deeper",color:"#4696b4",qs:["When do you feel most understood by me?","What's a dream you haven't said out loud much?","How do you like to be comforted after a hard day?","Where do you see us in five years, ideally?","What tradition would you like us to start?"]},
+ {name:"Wild",color:"#96aa46",qs:["Hold eye contact for 60 seconds without talking.","Give your partner three specific compliments, back to back.","Plan your next date right now, in under two minutes.","Share a memory of your partner they've probably forgotten.","Hug for 20 seconds. Count it out loud."]}]},
+{slug:"married",name:"Married Couples",tag:"For the ones who said “I do”",seal:"&",who:["Spouse 1","Spouse 2"],back:"#ecdec4",back2:"#f4ead6",ring:"#967030",stages:[
+ {name:"Vows",color:"#d68c38",qs:["What do you remember most about our wedding day?","When did you know you wanted to marry me?","What was the hardest part of our first year married?","What's your favourite tradition we've built together?","If we renewed our vows, what would you add?"]},
+ {name:"Real Talk",color:"#4696b4",qs:["Which chore do you secretly wish I did more often?","Are we on the same page about money? Be honest.","What's one argument we keep having, and how can we fix it?","How should we handle disagreements with family?","What does a fair split of responsibilities look like to you?"]},
+ {name:"Heart",color:"#c44656",qs:["What's one thing I do that makes you feel loved every day?","When have you felt most proud to be married to me?","How have I changed since our wedding day?","What do you still want us to experience together?","What do you picture us doing when we're 80?"]},
+ {name:"Wild",color:"#96aa46",qs:["Recreate your first dance for 20 seconds.","Show the oldest photo of us on your phone.","Plan a date night for this week, right now.","Give a 30-second toast to your spouse.","Look into each other's eyes and repeat one line of your vows."]}]},
+{slug:"long-distance",name:"Long Distance",tag:"Play together on a video call",seal:"&",who:["Player 1","Player 2"],back:"#145862",back2:"#22707a",ring:"#d9b36b",stages:[
+ {name:"Spark",color:"#d68c38",qs:["What's the first thing you'll do when we're together again?","What's one thing in your room that reminds you of me?","Which of our video calls was your favourite?","What food from where you are would you bring me?","If you could teleport here for one hour, what would we do?"]},
+ {name:"Distance",color:"#4696b4",qs:["When do you miss me the most?","What's the hardest part of being apart?","How often do you need to hear from me to feel close?","What's one thing I do that makes the distance easier?","When do you think we'll finally close the distance?"]},
+ {name:"Heart",color:"#c44656",qs:["When did you know I was worth the distance?","When did you most wish I was right next to you?","What do you love about us that distance can't touch?","What promise would you make for our next visit?","Where do you picture us living once we're together?"]},
+ {name:"Wild",color:"#96aa46",qs:["Show me the view outside your window right now.","Give me a tour of your room in 30 seconds.","Send me a voice note saying something sweet, right now.","Order a surprise for each other to arrive this week.","Count down together and blow a kiss at the camera."]}]},
+{slug:"situationship",name:"Situationship",tag:"Friends with benefits, no strings",seal:"&",who:["Player 1","Player 2"],back:"#6c1c4c",back2:"#862e64",ring:"#d9b36b",stages:[
+ {name:"Origins",color:"#d68c38",qs:["Who made the first move, and how?","What was your first impression of me?","What made you think this could work?","Did you ever think we'd end up here?","What's the funniest moment we've had so far?"]},
+ {name:"Rules",color:"#4696b4",qs:["Are we allowed to see other people?","Who are we allowed to tell about this?","Sleeping over: allowed, or nah?","What's one thing that's definitely off-limits?","If one of us wants out, how should we end it?"]},
+ {name:"Feelings",color:"#c44656",qs:["Have you ever caught feelings, even a little?","Would you be jealous if I started dating someone?","What would make you want more than this?","Could we ever go back to being just friends?","Be honest: what are we?"]},
+ {name:"Wild",color:"#96aa46",qs:["Give me your best pickup line. Make it count.","Rate my flirting out of 10, at the same time.","Describe me in three words without laughing.","Hold eye contact for 30 seconds. First to smile loses.","Say a compliment you've never said out loud."]}]},
+{slug:"exes",name:"Exes",tag:"Honest questions for former couples",seal:"&",who:["Ex 1","Ex 2"],back:"#2c2e36",back2:"#42444e",ring:"#d9b36b",stages:[
+ {name:"Flashback",color:"#d68c38",qs:["What was your first impression of me?","What's your favourite memory of us?","Which date do you still think about?","What song still reminds you of me?","What's the funniest thing that happened while we were together?"]},
+ {name:"Truth",color:"#4696b4",qs:["When did you first know it wasn't working?","What's one thing you never told me while we were together?","Did you ever go through my phone? Be honest.","What did your friends really think of me?","What's one thing you'd do differently if you could go back?"]},
+ {name:"Closure",color:"#c44656",qs:["What did you learn about yourself from us?","What's something I did that you're still grateful for?","Is there anything you want to apologise for?","What do you genuinely wish for me now?","Could we ever be real friends? Why or why not?"]},
+ {name:"Wild",color:"#96aa46",qs:["Do your best impression of me in an argument.","Rate our relationship out of 10, at the same time.","Name one habit of mine you definitely don't miss.","Say one nice thing about each other without laughing.","Shake hands and say “no hard feelings”."]}]},
+{slug:"besties",name:"Besties",tag:"For you and your best friend",seal:"&",who:["Bestie 1","Bestie 2"],back:"#542870",back2:"#6a3c8a",ring:"#d9b36b",stages:[
+ {name:"Origins",color:"#d68c38",qs:["What was your first impression of me?","Do you remember the moment we actually became friends?","What's the first inside joke we ever had?","Which of our adventures would make the best movie?","What did you think I'd be like before you really knew me?"]},
+ {name:"Truth",color:"#4696b4",qs:["What's one habit of mine that drives you crazy?","Have you ever been jealous of me? When?","Which of my exes did you secretly not like?","Who would you call first in an emergency? Be honest.","What's something you've never told me?"]},
+ {name:"Heart",color:"#c44656",qs:["When did I show up for you when you really needed it?","What do you admire most about me?","How have I changed since we first met?","What's one way I could be a better friend to you?","Where do you see our friendship in 10 years?"]},
+ {name:"Wild",color:"#96aa46",qs:["Show each other the funniest photo in your gallery.","Do your best impression of each other. Go!","Make up a secret handshake in 60 seconds.","Describe each other in three words, at the same time.","Plan your dream trip together in under two minutes."]}]},
+{slug:"siblings",name:"Siblings",tag:"For brothers and sisters",seal:"&",who:["Oldest","Youngest"],back:"#1e3268",back2:"#2e4682",ring:"#d9b36b",stages:[
+ {name:"Throwback",color:"#d68c38",qs:["What's your favourite memory of us as kids?","Who was the favourite child growing up? Be honest.","What's something you got blamed for that was actually me?","Which family trip or holiday do you remember most?","What toy, game or TV show were we always fighting over?"]},
+ {name:"Truth",color:"#4696b4",qs:["What's one secret you kept from our parents?","What did you secretly copy from me growing up?","When did I annoy you the most?","What do you think I'll be like at 60?","What's one thing about me you've never understood?"]},
+ {name:"Heart",color:"#c44656",qs:["When were you most proud of me?","What's something I did that helped you more than I knew?","What do you admire about me that you've never said?","How has our relationship changed since we were kids?","What do you hope we're still doing together in 20 years?"]},
+ {name:"Wild",color:"#96aa46",qs:["Do your best impression of each other. Go!","Recreate a childhood photo pose together.","Say three nice things about each other without laughing.","Show the most embarrassing photo of each other on your phone.","Thumb war. The loser makes the next round of drinks."]}]},
+{slug:"cousins",name:"Cousins",tag:"For the cousins who grew up together",seal:"&",who:["Older cousin","Younger cousin"],back:"#8a441e",back2:"#a25a30",ring:"#d9b36b",stages:[
+ {name:"Reunion",color:"#d68c38",qs:["What's your favourite memory from our family holidays?","Which aunty or uncle was the most fun growing up?","What trouble did we get into as kids that nobody found out about?","Whose house was the best for sleepovers?","What game did we always play when the family got together?"]},
+ {name:"Tea",color:"#4696b4",qs:["Which of our cousins will get married first?","Who's the family favourite? Be honest.","What's the wildest family drama you remember?","Which relative always asks the most annoying questions?","Who in the family would you trust to keep a secret?"]},
+ {name:"Heart",color:"#c44656",qs:["When did you start seeing me as a friend, not just family?","What do you admire about me that you've never said?","How has our family changed since we were kids?","Which family tradition do you hope we keep forever?","What do you hope our kids' relationship will be like?"]},
+ {name:"Wild",color:"#96aa46",qs:["Do your best impression of our grandma or grandpa.","Imitate the aunty who always asks when you're getting married.","Recreate a childhood photo of us together.","Show the oldest family photo on your phone.","Plan our next cousins' hangout right now."]}]},
+{slug:"strangers",name:"Total Strangers",tag:"Two people, zero history",seal:"&",who:["Stranger 1","Stranger 2"],back:"#141416",back2:"#26262a",ring:"#d9b36b",stages:[
+ {name:"Hello",color:"#d68c38",qs:["What's your name, and is there a story behind it?","Where are you from, and what's one thing you love about it?","What do you do when you're not working or studying?","What's the best thing that happened to you this week?","What's a hobby you could talk about for hours?"]},
+ {name:"Guess",color:"#4696b4",qs:["Guess my age. Then I'll tell you if you're right.","What job do you think I have?","Do I seem like a morning person or a night owl?","What kind of music do you think I listen to?","Guess one thing I'm really good at."]},
+ {name:"Deep",color:"#c44656",qs:["What's something you're quietly proud of?","What's a lesson life taught you the hard way?","Who has shaped you the most, and how?","What's one dream you still haven't given up on?","What would you tell your younger self?"]},
+ {name:"Wild",color:"#96aa46",qs:["Hold eye contact for 30 seconds without laughing.","Find three things you have in common in one minute.","Show the last photo you took and explain it.","Give each other a nickname based on first impressions.","Shake hands and say one nice thing you noticed about each other."]}]},
+{slug:"what-if",name:"What If…",tag:"Big hypotheticals for couples",seal:"?",who:["Player 1","Player 2"],back:"#ce962c",back2:"#deac46",ring:"#4a2e0e",noDares:true,stages:[
+ {name:"Silly",color:"#d68c38",qs:["What if we swapped bodies for a day? What would you do first?","What if we won a million dollars tomorrow?","What if we could only eat one meal together forever?","What if our love story was a movie? Who plays us?","What if we had to move to another country next month? Where?"]},
+ {name:"Tricky",color:"#4696b4",qs:["What if I got my dream job in another city?","What if your family didn't like me?","What if I quit my job to start a business?","What if your ex texted you tonight? What would you do?","What if we disagreed about having kids?"]},
+ {name:"Deep",color:"#c44656",qs:["What if we had never met? Where would you be now?","What if I got really sick? How would we cope?","What if the spark faded one day? What would we do?","What if you could relive one day of our relationship?","What if we only had one year left together?"]},
+ {name:"Wild",color:"#96aa46",qs:["What if we woke up famous tomorrow?","What if we could read each other's minds for a day?","What if we had to get married tomorrow? Who's invited?","What if aliens invited only one of us to space?","What if we turn into our parents in 30 years?"]}]},
+{slug:"after-dark",name:"After Dark",tag:"Foreplay dares for couples · 18+",seal:"♥",who:["Player 1","Player 2"],back:"#3a0a1e",back2:"#561330",ring:"#e7a4b8",adult:true,allDares:true,stages:[
+ {name:"Tease",color:"#d67838",qs:["Whisper what you first noticed about my body.","Describe your favourite kiss we've ever had, in detail.","Tell me exactly where you want to be kissed tonight.","Slow dance with me for one song. No talking.","Text me something flirty while sitting right next to me.","Tell me what outfit of mine drives you crazy."]},
+ {name:"Touch",color:"#c44656",qs:["Give me a slow two-minute shoulder massage.","Kiss my neck for 30 seconds. I'm not allowed to move.","Trace a word on my back with your finger. I have to guess it.","Close your eyes. I kiss three places and you guess where.","Hold my face and kiss me slowly for one full minute.","Run your fingers through my hair until the song ends."]},
+ {name:"Heat",color:"#8e2c6a",qs:["Your partner picks one item of your clothing to take off.","Kiss slowly from my wrist all the way up to my shoulder.","Tell me one fantasy you've never said out loud.","Guide my hands to where you want them.","Show me how much you missed me, using only your lips.","Whisper the one thing you want me to do to you tonight."]},
+ {name:"Wild",color:"#96aa46",qs:["Five-minute timer: no hands allowed, only kisses.","Pick a song. Make out until it ends.","Play hot and cold to find the spot I want kissed.","Trace an ice cube slowly along my collarbone.","Blindfold me and tease me for 60 seconds.","Invent the next dare yourself. Either of us can veto it."]}]}
+];
+
+const $ = id => document.getElementById(id);
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let favs = store.get("bu-favs") || [];
+let deck = null, active = new Set(), pile = [], pos = 0, turn = 0, tab = "decks", pending = null;
+const card = $("card");
+
+/* shelf */
+$("shelf").innerHTML = DECKS.map((d, i) => {
+  const n = d.stages.reduce((a, s) => a + s.qs.length, 0);
+  return `<button class="tile" data-i="${i}" style="--b:${d.back};--b2:${d.back2};--r:${d.ring}">
+    <div class="mini"><span>${d.seal}</span>${d.adult ? "<em>18+</em>" : ""}</div>
+    <div><b>${d.name}</b><small>${d.tag} · ${n} cards</small></div></button>`;
+}).join("");
+$("shelf").addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) location.hash = DECKS[t.dataset.i].slug; });
+
+/* screens */
+function show(id){
+  ["decks","play","favs","how"].forEach(s => $(s).hidden = s !== id);
+  const top = id === "decks" || id === "favs" || id === "how";
+  tab = id === "play" ? "decks" : id;
+  document.querySelectorAll(".tabs button").forEach(b => { if (b.id !== "t-" + tab) b.removeAttribute("aria-current"); else b.setAttribute("aria-current","page"); });
+  $("back").hidden = top;
+  $("title").innerHTML = id === "play" ? "" : id === "favs" ? "Favourites<small>Cards you saved</small>" : id === "how" ? "How to play<small>Between Us</small>" : "Between Us<small>by Añuri Reigneth</small>";
+  if (id === "play") $("title").textContent = deck.name;
+  if (id === "favs") drawFavs();
+  $("screen").scrollTop = 0;
+}
+
+function openDeck(d){
+  if (d.adult && !store.get("bu-adult")) { pending = d; $("gate").hidden = false; $("gateyes").focus(); return; }
+  deck = d; active = new Set(d.stages.map((_, i) => i));
+  const r = document.documentElement.style;
+  r.setProperty("--b", d.back); r.setProperty("--b2", d.back2); r.setProperty("--r", d.ring);
+  $("seal").textContent = d.seal; $("safe").hidden = !d.adult;
+  $("stages").innerHTML = d.stages.map((s, i) => `<button class="chip" data-i="${i}" aria-pressed="true"><i style="background:${s.color}"></i>${s.name}</button>`).join("");
+  show("play"); build(); render(0);
+}
+$("stages").addEventListener("click", e => {
+  const c = e.target.closest(".chip"); if (!c) return;
+  const i = +c.dataset.i, on = c.getAttribute("aria-pressed") === "true";
+  if (on && active.size === 1) return;            // keep at least one stage on
+  c.setAttribute("aria-pressed", String(!on)); on ? active.delete(i) : active.add(i);
+  build(); render(1);
+});
+
+function build(){
+  pile = [];
+  deck.stages.forEach((s, i) => { if (active.has(i)) s.qs.forEach(q => pile.push({i, q})); });
+  for (let k = pile.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [pile[k], pile[j]] = [pile[j], pile[k]]; }
+  pos = 0; turn = 0;
+}
+function render(dir){
+  const c = pile[pos], s = deck.stages[c.i];
+  card.classList.remove("flipped","deal","dealb");
+  if (dir) { void card.offsetWidth; card.classList.add(dir > 0 ? "deal" : "dealb"); }
+  $("front").style.setProperty("--c", s.color);
+  $("lvl").textContent = s.name;
+  $("num").textContent = `${pos + 1} / ${pile.length}`;
+  $("q").textContent = c.q;
+  const dare = deck.allDares || (!deck.noDares && s.name === "Wild");
+  $("who").textContent = dare ? `${deck.who[turn % 2]}'s turn` : `${deck.who[turn % 2]} answers first`;
+  $("fav").setAttribute("aria-pressed", String(favs.some(f => f.q === c.q)));
+  card.setAttribute("aria-label", "Card face down. Tap to flip.");
+  $("prev").disabled = pos <= 0;
+  $("next").textContent = pos >= pile.length - 1 ? "Reshuffle" : "Next card";
+  $("meta").textContent = `${s.name} · card ${pos + 1} of ${pile.length}`;
+}
+function flip(){ card.classList.toggle("flipped"); card.setAttribute("aria-label", card.classList.contains("flipped") ? pile[pos].q : "Card face down. Tap to flip."); }
+function next(){ if (pos >= pile.length - 1) build(); else { pos++; turn++; } render(1); }
+function prev(){ if (pos > 0) { pos--; turn--; render(-1); } }
+
+/* tap to flip, swipe to deal */
+let sx = 0, sy = 0, moved = false;
+card.addEventListener("pointerdown", e => { sx = e.clientX; sy = e.clientY; moved = false; });
+card.addEventListener("pointerup", e => {
+  const dx = e.clientX - sx, dy = e.clientY - sy;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { moved = true; dx < 0 ? next() : prev(); }
+});
+card.addEventListener("click", e => { if (moved || e.target.closest(".fav")) return; flip(); });
+card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+$("fav").addEventListener("click", e => {
+  e.stopPropagation();
+  const c = pile[pos], i = favs.findIndex(f => f.q === c.q);
+  if (i >= 0) favs.splice(i, 1); else favs.unshift({q: c.q, deck: deck.name, stage: deck.stages[c.i].name});
+  store.set("bu-favs", favs); render(0); card.classList.add("flipped");
+});
+$("next").addEventListener("click", next);
+$("prev").addEventListener("click", prev);
+$("shuffle").addEventListener("click", () => { build(); render(1); });
+document.addEventListener("keydown", e => {
+  if ($("play").hidden || !$("gate").hidden || e.target.closest("button") || e.target === card) return;
+  if (e.key === " ") { e.preventDefault(); flip(); }
+  if (e.key === "ArrowRight") next();
+  if (e.key === "ArrowLeft") prev();
+});
+
+/* favourites */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function drawFavs(){
+  $("favlist").innerHTML = favs.length ? favs.map((f, i) => `<li><p>${esc(f.q)}</p><small>${esc(f.deck)} · ${esc(f.stage)}</small><button data-i="${i}">Remove</button></li>`).join("")
+    : `<li class="empty" style="display:block;background:var(--tile);color:var(--muted)"><b>No favourites yet</b>Tap the heart on any card to save it here.</li>`;
+}
+$("favlist").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (!b) return; favs.splice(+b.dataset.i, 1); store.set("bu-favs", favs); drawFavs(); });
+
+/* 18+ gate */
+$("gateyes").addEventListener("click", () => { store.set("bu-adult", true); $("gate").hidden = true; const d = pending; pending = null; if (d) openDeck(d); });
+$("gateno").addEventListener("click", () => { $("gate").hidden = true; pending = null; location.hash = ""; });
+
+/* tabs + routing */
+$("t-decks").addEventListener("click", () => { location.hash = ""; show("decks"); });
+$("t-favs").addEventListener("click", () => { location.hash = "favourites"; });
+$("t-how").addEventListener("click", () => { location.hash = "how-to-play"; });
+$("back").addEventListener("click", () => { location.hash = ""; });
+function route(){
+  const h = location.hash.slice(1);
+  if (h === "favourites") return show("favs");
+  if (h === "how-to-play") return show("how");
+  const d = DECKS.find(x => x.slug === h);
+  if (d) { if (deck !== d || $("play").hidden) openDeck(d); }
+  else { deck = null; show("decks"); }
+}
+addEventListener("hashchange", route);
+window.claude?.hot?.snapshot?.(() => ({hash: location.hash}));
+route();
+}
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
