@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Between Us App</title>
-<meta name="claude:search" content="A phone-style card game app with eleven conversation decks for couples, friends, family, exes and strangers, plus an 18+ deck of flirty dares for adult couples. Players pick a deck, tap the card to flip it, swipe to deal the next one, and save favourite cards. It looks like a felt card table with patterned card backs, like a party question game or couples card game.">
+<meta name="claude:search" content="A phone-style card game app with eleven conversation decks for couples, friends, family, exes and strangers, a deck of unpopular-opinion hot takes, plus an 18+ deck of flirty dares for adult couples. Players pick a deck, tap the card to flip it, swipe to deal the next one, and save favourite cards. It looks like a felt card table with patterned card backs, like a party question game or couples card game.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#7a1f2b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -246,6 +246,11 @@ const DECKS = [
  {name:"Tricky",color:"#4696b4",qs:["What if I got my dream job in another city?","What if your family didn't like me?","What if I quit my job to start a business?","What if your ex texted you tonight? What would you do?","What if we disagreed about having kids?"]},
  {name:"Deep",color:"#c44656",qs:["What if we had never met? Where would you be now?","What if I got really sick? How would we cope?","What if the spark faded one day? What would we do?","What if you could relive one day of our relationship?","What if we only had one year left together?"]},
  {name:"Wild",color:"#96aa46",qs:["What if we woke up famous tomorrow?","What if we could read each other's minds for a day?","What if we had to get married tomorrow? Who's invited?","What if aliens invited only one of us to space?","What if we turn into our parents in 30 years?"]}]},
+{slug:"unpopular-opinions",name:"Unpopular Opinions",tag:"Hot takes for couples and friends",seal:"!",who:["Player 1","Player 2"],back:"#0b6e4f",back2:"#178562",ring:"#f2c14e",opinion:true,stages:[
+ {name:"Everyday",color:"#d67838",qs:["Share an unpopular opinion about food. Defend it.","Which snack or drink does everyone love that you secretly hate?","Name a popular movie or series you think is boring.","Which trend or “must-visit” place is overrated?","Give your most unpopular opinion about music.","What “normal” habit do you think is actually weird?"]},
+ {name:"Love",color:"#c44656",qs:["Give an unpopular opinion about dating.","Who should pay on the first date? Say what you really think.","Is it ever okay to check your partner's phone?","Is a situationship ever better than a relationship?","Do couples really need to post each other online?","Can exes ever truly be friends?"]},
+ {name:"Naija",color:"#4696b4",qs:["Give an unpopular opinion about Nigerian weddings.","Which Naija food is overrated?","Lagos or Abuja: which one is overrated, and why?","Which Afrobeats song that everyone loves do you skip?","Which Nigerian tradition would you happily drop?","Give an unpopular opinion about Nigerian parents."]},
+ {name:"Hot Take",color:"#96aa46",qs:["Say your hottest take in 10 seconds, then defend it for 30.","Argue this: love is a choice, not a feeling.","Share an opinion you would never post online.","Debate “money matters more than love”. You must take the side you disagree with.","You both share a hot take. Each of you must agree with the other's for one full minute.","Vote: whose take was the worst tonight? The loser buys the next drinks."]}]},
 {slug:"after-dark",name:"After Dark",tag:"Foreplay dares for couples · 18+",seal:"♥",who:["Player 1","Player 2"],back:"#3a0a1e",back2:"#561330",ring:"#e7a4b8",adult:true,allDares:true,stages:[
  {name:"Tease",color:"#d67838",qs:["Whisper what you first noticed about my body.","Describe your favourite kiss we've ever had, in detail.","Tell me exactly where you want to be kissed tonight.","Slow dance with me for one song. No talking.","Text me something flirty while sitting right next to me.","Tell me what outfit of mine drives you crazy."]},
  {name:"Touch",color:"#c44656",qs:["Give me a slow two-minute shoulder massage.","Kiss my neck for 30 seconds. I'm not allowed to move.","Trace a word on my back with your finger. I have to guess it.","Close your eyes. I kiss three places and you guess where.","Hold my face and kiss me slowly for one full minute.","Run your fingers through my hair until the song ends."]},
@@ -312,8 +317,8 @@ function render(dir){
   $("lvl").textContent = s.name;
   $("num").textContent = `${pos + 1} / ${pile.length}`;
   $("q").textContent = c.q;
-  const dare = deck.allDares || (!deck.noDares && s.name === "Wild");
-  $("who").textContent = dare ? `${deck.who[turn % 2]}'s turn` : `${deck.who[turn % 2]} answers first`;
+  const dare = deck.allDares || (!deck.noDares && !deck.opinion && s.name === "Wild");
+  $("who").textContent = deck.opinion ? `${deck.who[turn % 2]} goes first · agree or disagree?` : dare ? `${deck.who[turn % 2]}'s turn` : `${deck.who[turn % 2]} answers first`;
   $("fav").setAttribute("aria-pressed", String(favs.some(f => f.q === c.q)));
   card.setAttribute("aria-label", "Card face down. Tap to flip.");
   $("prev").disabled = pos <= 0;
