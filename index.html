@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Between Us App</title>
-<meta name="claude:search" content="A phone-style card game app with eleven conversation decks for couples, friends, family, exes and strangers, a deck of unpopular-opinion hot takes, plus an 18+ deck of flirty dares for adult couples. Players pick a deck, tap the card to flip it, swipe to deal the next one, and save favourite cards. It looks like a felt card table with patterned card backs, like a party question game or couples card game.">
+<meta name="claude:search" content="A phone-style card game app with eleven conversation decks for couples, friends, family, exes and strangers, a deck of unpopular-opinion hot takes, plus an 18+ deck of flirty dares for adult couples. Players pick a deck, tap the card to flip it, swipe to deal the next one, and save favourite cards, with a link to the YouTube video series. It looks like a felt card table with patterned card backs, like a party question game or couples card game.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#7a1f2b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -73,6 +73,19 @@ button:focus-visible,.card:focus-visible{outline:3px solid var(--gold);outline-o
     <section id="decks">
       <p class="intro">Pick a deck. Flip a card, answer honestly, then pass the phone.</p>
       <div class="shelf" id="shelf"></div>
+<style>
+.yt{display:flex;align-items:center;gap:12px;margin-top:16px;background:var(--tile);border-radius:16px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.yt svg{flex:none;width:44px;height:44px}
+.yt b{display:block;font:400 17px/1.2 var(--display)}
+.yt span{display:block;color:var(--muted);font-size:13px}
+.yt i{margin-inline-start:auto;font-style:normal;font-weight:700;font-size:14px;background:#e62117;color:#fff;border-radius:999px;padding:9px 14px;white-space:nowrap}
+.yt:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+</style>
+      <a class="yt" href="https://youtube.com/playlist?list=PLdj2B9z9KNlo" target="_blank" rel="noopener">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#e62117"/><path d="M18 14.5v15l12-7.5z" fill="#fff"/></svg>
+        <div><b>Watch Between Us on YouTube</b><span>The video series by Añuri Reigneth</span></div>
+        <i>Watch</i>
+      </a>
     </section>
 
 <style>
@@ -164,7 +177,7 @@ button:focus-visible,.card:focus-visible{outline:3px solid var(--gold);outline-o
       <div class="tip"><b>Save your favourites</b>Tap the heart on any card to keep it in Favourites on this phone.</div>
       <div class="tip"><b>Put it on your home screen</b>In your phone's browser menu, choose “Add to Home Screen” to open Between Us like an app.</div>
       <div class="tip"><b>After Dark is for adults only</b>It's for consenting couples aged 18+. Either person can skip any card, any time.</div>
-      <div class="tip"><b>Watch the videos</b>Between Us episodes are on YouTube: Añuri Reigneth.</div>
+      <div class="tip"><b>Watch the videos</b>Between Us episodes are on YouTube: <a href="https://youtube.com/playlist?list=PLdj2B9z9KNlo" target="_blank" rel="noopener" style="color:inherit;font-weight:700">Añuri Reigneth’s Between Us playlist</a>.</div>
     </section>
   </main>
 
